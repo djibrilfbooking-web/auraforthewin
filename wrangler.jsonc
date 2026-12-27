@@ -15,7 +15,8 @@
       "database_id": "e47fc9e0-e74f-49e5-a2dd-8114ca6609d9"
     }
   ],
-  "vars": {
+   "vars": {
+    "ADMIN_USER": "aftw-boss",
     "NOTIFY_EMAIL": "djibrilfbooking@gmail.com",
     "SITE_URL": "https://auraforthewin.djibrilfbooking.workers.dev",
     "SHIPPING_FEE": "0"
