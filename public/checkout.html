@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paiement — AURAFORTHEWIN</title>
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-black.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-checkout">
+
+<main class="co">
+  <div class="wrap">
+    <h1 class="h-xl co__title">PAIEMENT</h1>
+
+    <ol class="stepper" id="stepper" aria-label="Étapes de la commande">
+      <li class="on" data-s="1"><b>1</b><span>Tes infos</span></li>
+      <li data-s="2"><b>2</b><span>Paiement Wave</span></li>
+      <li data-s="3"><b>3</b><span>Confirmation</span></li>
+    </ol>
+
+    <div class="co__empty" id="empty" hidden>
+      <img src="img/logo-black.svg" alt="" class="empty__logo">
+      <h2>Ton panier est vide</h2>
+      <p>Ajoute un article avant de passer au paiement.</p>
+      <a href="index.html#boutique" class="btn btn--solid">Voir la collection</a>
+    </div>
+
+    <div class="co__grid" id="coGrid">
+      <div class="co__main">
+        <div class="stockwarn" id="stockWarn" role="alert" hidden></div>
+
+        <!-- ÉTAPE 1 -->
+        <form class="panel step on" id="step1" novalidate>
+          <h2 class="panel__title">Tes informations</h2>
+          <div class="fields">
+            <label class="field"><span>Nom complet *</span>
+              <input name="name" type="text" autocomplete="name" placeholder="Ex : Moussa Diop" required>
+              <em class="err" hidden>Indique ton nom complet</em></label>
+            <label class="field"><span>Téléphone (WhatsApp de préférence) *</span>
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex : 77 123 45 67" required>
+              <em class="err" hidden>Numéro invalide (9 chiffres minimum)</em></label>
+            <label class="field field--full"><span>Email (optionnel)</span>
+              <input name="email" type="email" autocomplete="email" placeholder="toi@email.com">
+              <em class="err" hidden>Email invalide</em></label>
+          </div>
+
+          <h2 class="panel__title panel__title--sp">Réception</h2>
+          <div class="choice" role="radiogroup" aria-label="Mode de réception">
+            <label class="choice__opt"><input type="radio" name="mode" value="livraison" checked><span><b>Livraison</b><small>À l'adresse de ton choix</small></span></label>
+            <label class="choice__opt"><input type="radio" name="mode" value="retrait"><span><b>Retrait</b><small>On convient d'un point ensemble</small></span></label>
+          </div>
+          <div class="fields" id="addrFields">
+            <label class="field"><span>Ville *</span>
+              <input name="city" type="text" autocomplete="address-level2" placeholder="Ex : Dakar" required>
+              <em class="err" hidden>Indique ta ville</em></label>
+            <label class="field"><span>Quartier / adresse *</span>
+              <input name="address" type="text" autocomplete="street-address" placeholder="Ex : Sacré-Cœur 3, villa 123" required>
+              <em class="err" hidden>Indique ton adresse</em></label>
+            <label class="field field--full"><span>Note pour la commande (optionnel)</span>
+              <textarea name="note" rows="2" placeholder="Précision pour la livraison, etc."></textarea></label>
+          </div>
+
+          <button class="btn btn--solid btn--block btn--lg" type="submit" data-magnetic>Continuer vers le paiement →</button>
+        </form>
+
+        <!-- ÉTAPE 2 -->
+        <section class="panel step" id="step2">
+          <h2 class="panel__title">Paie avec Wave</h2>
+          <div class="wave">
+            <div class="wave__qr">
+              <div class="wave__frame"><img src="img/wave-qr.png" alt="QR code Wave marchand AURAFORTHEWIN"><span class="wave__scan"></span></div>
+              <p class="wave__hint">Scanne ce QR code avec l'application Wave</p>
+            </div>
+            <div class="wave__info">
+              <p class="wave__label">Montant exact à payer</p>
+              <div class="wave__amount"><strong id="waveAmount"></strong>
+                <button type="button" class="copy" id="copyAmt">Copier</button></div>
+              <ol class="wave__steps">
+                <li><span>Ouvre <b>Wave</b> et scanne le QR code <span class="only-mobile">(ou touche le bouton ci-dessous)</span>.</span></li>
+                <li><span>Saisis <b>exactement</b> le montant affiché ci-dessus.</span></li>
+                <li><span>Valide le paiement, puis reviens ici confirmer ta commande.</span></li>
+              </ol>
+              <a class="btn btn--wave btn--block only-mobile" id="waveLink" href="#" target="_blank" rel="noopener">Payer avec Wave</a>
+
+              <label class="field field--mt"><span>Nom ou numéro utilisé sur Wave *</span>
+                <input id="payer" type="text" placeholder="Pour retrouver ton paiement" autocomplete="off">
+                <em class="err" hidden>Indique le nom ou numéro Wave utilisé</em></label>
+              <label class="check"><input type="checkbox" id="paidCheck"><span>Je confirme avoir effectué le paiement du montant exact.</span></label>
+              <em class="err" id="paidErr" hidden>Coche la case après avoir payé</em>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn--line" id="back1">← Modifier mes infos</button>
+            <button type="button" class="btn btn--solid" id="confirm" data-magnetic>J'ai payé — confirmer ma commande</button>
+          </div>
+        </section>
+
+        <!-- ÉTAPE 3 -->
+        <section class="panel step done" id="step3" aria-live="polite">
+          <div class="done__check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
+          <h2 class="done__title">MERCI !</h2>
+          <p class="done__lead">Ta commande est enregistrée. On vérifie ton paiement Wave puis on te contacte au <b id="doneTel"></b> pour la suite.</p>
+          <div class="done__ref"><span>N° de commande</span><strong id="orderId"></strong></div>
+          <div class="done__actions" id="doneActions"></div>
+          <p class="done__note">Garde ton numéro de commande. Si tu ne reçois pas de nouvelles sous 24 h, contacte-nous en le mentionnant.</p>
+          <a href="index.html" class="btn btn--line">Retour à l'accueil</a>
+        </section>
+      </div>
+
+      <aside class="summary" id="summary" aria-label="Récapitulatif de la commande">
+        <h2 class="panel__title">Ta commande</h2>
+        <div class="summary__lines" id="sumLines"></div>
+        <div class="summary__rows">
+          <div><span>Sous-total</span><span id="sumSub"></span></div>
+          <div><span>Livraison</span><span id="sumShip"></span></div>
+          <div class="summary__total"><span>Total</span><strong id="sumTotal"></strong></div>
+        </div>
+        <p class="summary__secure">🔒 Paiement par Wave — ne partage jamais ton code secret.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/app.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Pour tester en local uniquement (copie ce fichier en .dev.vars). Sur Cloudflare, ces valeurs se règlent dans le tableau de bord.
+ADMIN_USER=ton-nom-utilisateur
+ADMIN_PASSWORD=ton-mot-de-passe
+SESSION_SECRET=une-longue-phrase-aleatoire
