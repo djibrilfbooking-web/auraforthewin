@@ -10,7 +10,8 @@ button{cursor:pointer}
 .login{min-height:100vh;display:grid;place-items:center;background:#000;padding:20px}
 .login__box{width:100%;max-width:380px;color:#fff}
 .login__box img{width:70px;display:block;margin:0 auto 18px}
-.login__box h1{font:400 34px/1 var(--f-d);text-align:center;margin:0 0 4px;letter-spacing:.02em}
+.login__box h1{margin:0 auto 6px;width:240px;line-height:0}
+.login__box h1 .wm{width:100%}
 .login__box p.sub{font:12px var(--f-m);letter-spacing:.16em;text-transform:uppercase;text-align:center;color:#999;margin:0 0 26px}
 .login label{display:block;font:12px var(--f-m);letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin:14px 0 6px}
 .login input{width:100%;padding:13px 14px;border:1px solid #444;background:#111;color:#fff;border-radius:0;font-size:16px}
@@ -21,8 +22,10 @@ button{cursor:pointer}
 /* en-tête */
 .top{background:#000;color:#fff;position:sticky;top:0;z-index:20}
 .top__in{max-width:1240px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
-.top__brand{display:flex;align-items:center;gap:10px;font:400 20px var(--f-d);letter-spacing:.03em}
+.top__brand{display:flex;align-items:center;gap:12px}
+.top__brand .wm{height:54px}
 .top__brand img{width:34px}
+.wm{display:inline-block;aspect-ratio:2278/1008;background:currentColor;-webkit-mask:url("../img/wordmark.svg") center/contain no-repeat;mask:url("../img/wordmark.svg") center/contain no-repeat}
 .top__sp{flex:1}
 .top__user{font:12px var(--f-m);color:#aaa}
 .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 14px;font:700 12px var(--f-m);letter-spacing:.1em;text-transform:uppercase;border-radius:0;text-decoration:none;display:inline-block}

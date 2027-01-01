@@ -103,11 +103,11 @@
   }
 
   /* Texte fantôme du hero qui bouge au scroll */
-  const g1 = $(".hero__ghost--1"), g2 = $(".hero__ghost--2");
+  const g1 = $(".hero__ghost--1");
   if (g1 && !reduce) {
     window.addEventListener("scroll", () => {
       const y = Math.min(window.scrollY, 900);
-      g1.style.transform = `translateX(${y * -0.25}px)`; g2.style.transform = `translateX(${y * 0.2}px)`;
+      g1.style.transform = `translateX(${y * -0.2}px)`;
     }, { passive: true });
   }
 })();

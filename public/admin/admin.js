@@ -41,7 +41,7 @@
     clearInterval(S.poll); document.title = "AURAFORTHEWIN — Admin";
     app.innerHTML = `<div class="login"><form class="login__box" id="lf" autocomplete="on">
       <img src="../img/logo-white.svg" alt="">
-      <h1>AURAFORTHEWIN</h1><p class="sub">Espace admin</p>
+      <h1><span class="wm" role="img" aria-label="AURAFORTHEWIN"></span></h1><p class="sub">Espace admin</p>
       <label for="u">Nom d'utilisateur</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       <label for="p">Mot de passe</label><input id="p" name="password" type="password" autocomplete="current-password" required>
       <div class="err" id="le">${esc(msg || "")}</div>
@@ -57,7 +57,7 @@
   /* ---------- structure ---------- */
   function shell() {
     app.innerHTML = `<header class="top"><div class="top__in">
-      <div class="top__brand"><img src="../img/logo-white.svg" alt="">AURAFORTHEWIN</div><div class="top__sp"></div>
+      <div class="top__brand"><img src="../img/logo-white.svg" alt=""><span class="wm" role="img" aria-label="AURAFORTHEWIN"></span></div><div class="top__sp"></div>
       <span class="top__user">${esc(S.user)}</span><button class="btn btn--ghost btn--sm" id="out">Déconnexion</button></div>
       <nav class="tabs" id="tabs">
         <button class="tab" data-tab="dash">Tableau de bord</button>

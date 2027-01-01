@@ -138,11 +138,11 @@
 
     document.body.insertAdjacentHTML("beforeend", `
       <footer class="footer">
-        <div class="footer__big" aria-hidden="true">AURAFORTHEWIN</div>
+        <div class="footer__big wm" role="img" aria-label="AURAFORTHEWIN"></div>
         <div class="footer__about">
           <img src="img/logo-white.svg" alt="AURAFORTHEWIN" class="footer__logo">
           <div class="footer__text">
-            <h3>AURAFORTHEWIN (AFTW)</h3>
+            <h3><span class="wm wm--h3" role="img" aria-label="AURAFORTHEWIN"></span><span>(AFTW)</span></h3>
             <p>Lancée en 2025 au Sénégal, AURAFORTHEWIN est née d'une envie simple : proposer du streetwear qui a du caractère, sans en faire trop. L'idée derrière le nom ? Ce n'est pas juste le vêtement qui compte, c'est la prestance et l'assurance que tu as en le portant.</p>
             <p>Entre coupes minimalistes et détails soignés, chaque pièce est pensée pour le quotidien — pour ceux qui avancent avec détermination, restent vrais et n'ont pas besoin de crier pour se faire remarquer.</p>
             <p class="footer__slogan">AURAFORTHEWIN. L'allure fait la différence.</p>
