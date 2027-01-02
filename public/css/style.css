@@ -486,3 +486,4 @@ body.ready .hero__stage .float { opacity: 1; transition: opacity 1.2s var(--ease
   [data-reveal], .ch, .hero__wm, .hero__kicker, .hero__sub, .hero__cta, .hero__stage .float { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .grain { display: none; }
 }
+[hidden] { display: none !important; }

@@ -74,30 +74,32 @@
           <h2 class="panel__title">Paie avec Wave</h2>
           <div class="wave">
             <div class="wave__qr">
-              <div class="wave__frame"><img src="img/wave-qr.png" alt="QR code Wave marchand AURAFORTHEWIN"><span class="wave__scan"></span></div>
-              <p class="wave__hint">Scanne ce QR code avec l'application Wave</p>
+              <div class="wave__frame"><img id="waveQr" src="img/wave-qr.png" alt="QR code Wave AURAFORTHEWIN avec le montant à payer"><span class="wave__scan"></span></div>
+              <p class="wave__hint">Scanne ce QR code avec Wave : le montant est déjà rempli</p>
             </div>
             <div class="wave__info">
-              <p class="wave__label">Montant exact à payer</p>
+              <p class="wave__label">Montant à payer (frais Wave inclus)</p>
               <div class="wave__amount"><strong id="waveAmount"></strong>
-                <button type="button" class="copy" id="copyAmt">Copier</button></div>
+                <button type="button" class="copy" id="copyAmt" hidden>Copier</button></div>
               <ol class="wave__steps">
                 <li><span>Ouvre <b>Wave</b> et scanne le QR code <span class="only-mobile">(ou touche le bouton ci-dessous)</span>.</span></li>
-                <li><span>Saisis <b>exactement</b> le montant affiché ci-dessus.</span></li>
-                <li><span>Valide le paiement, puis reviens ici confirmer ta commande.</span></li>
+                <li><span>Le montant est <b>déjà rempli et non modifiable</b> : appuie simplement sur <b>Payer</b>.</span></li>
+                <li><span>Fais une <b>capture d'écran de ton reçu</b>, ajoute-la ci-dessous : le bouton de confirmation se débloque alors.</span></li>
               </ol>
               <a class="btn btn--wave btn--block only-mobile" id="waveLink" href="#" target="_blank" rel="noopener">Payer avec Wave</a>
 
               <label class="field field--mt"><span>Nom ou numéro utilisé sur Wave *</span>
                 <input id="payer" type="text" placeholder="Pour retrouver ton paiement" autocomplete="off">
                 <em class="err" hidden>Indique le nom ou numéro Wave utilisé</em></label>
-              <label class="check"><input type="checkbox" id="paidCheck"><span>Je confirme avoir effectué le paiement du montant exact.</span></label>
-              <em class="err" id="paidErr" hidden>Coche la case après avoir payé</em>
+              <label class="field field--mt"><span>Capture de ton reçu Wave *</span>
+                <input id="receipt" type="file" accept="image/*">
+                <em class="err" id="paidErr" hidden>Ajoute la capture de ton reçu pour confirmer</em></label>
+              <img id="receiptPrev" alt="Aperçu du reçu" hidden style="max-width:160px;margin-top:8px;border:1px solid #888">
             </div>
           </div>
           <div class="actions">
             <button type="button" class="btn btn--line" id="back1">← Modifier mes infos</button>
-            <button type="button" class="btn btn--solid" id="confirm" data-magnetic>J'ai payé — confirmer ma commande</button>
+            <button type="button" class="btn btn--solid" id="confirm" data-magnetic disabled>Confirmer ma commande</button>
           </div>
         </section>
 
@@ -119,6 +121,7 @@
         <div class="summary__rows">
           <div><span>Sous-total</span><span id="sumSub"></span></div>
           <div><span>Livraison</span><span id="sumShip"></span></div>
+          <div id="sumFeeRow"><span>Frais Wave (1 %)</span><span id="sumFee"></span></div>
           <div class="summary__total"><span>Total</span><strong id="sumTotal"></strong></div>
         </div>
         <p class="summary__secure">🔒 Paiement par Wave — ne partage jamais ton code secret.</p>
@@ -127,6 +130,7 @@
   </div>
 </main>
 
+<script src="js/qrcode.js"></script>
 <script src="js/config.js"></script>
 <script src="js/products.js"></script>
 <script src="js/app.js"></script>

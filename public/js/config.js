@@ -10,6 +10,9 @@ window.AFW_CONFIG = {
      Le montant de la commande est ajouté automatiquement (?amount=...). */
   waveLink: "https://pay.wave.com/m/M_sn_2hz2S1hg7LDm/c/sn/",
 
+  /* Frais Wave (en %) ajoutés au montant : le client paie prix + frais (ex. 10 000 → 10 100). */
+  waveFeePct: 1,
+
   /* Ton numéro WhatsApp pour recevoir les commandes, au format international
      sans + ni espaces. Exemple : "221771234567". Laisse vide pour désactiver. */
   whatsapp: "221767895651",

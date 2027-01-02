@@ -24,6 +24,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, product_id TEXT NOT NULL,
     name TEXT NOT NULL, size TEXT NOT NULL, qty INTEGER NOT NULL, price INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS receipts (order_id TEXT PRIMARY KEY, data TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_items_order ON order_items (order_id)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders (created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status)`,
@@ -43,6 +44,7 @@ export function ensureInit(env, origin) {
   if (!initPromise) {
     initPromise = (async () => {
       await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+      try { await env.DB.prepare("ALTER TABLE orders ADD COLUMN fee INTEGER NOT NULL DEFAULT 0").run(); } catch (e) { /* colonne déjà présente */ }
       const res = await env.ASSETS.fetch(new Request(origin + "/js/products.js"));
       const text = await res.text();
       const catalog = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));

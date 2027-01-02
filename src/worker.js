@@ -74,15 +74,20 @@ async function createOrder(request, env, ctx) {
   const shipping = Math.max(0, Number(env.SHIPPING_FEE) || 0);
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
   const total = subtotal + shipping;
+  const fee = Math.ceil(total * WAVE_FEE_PCT / 100); // frais Wave payés par le client
+  const toPay = total + fee;
+  const receipt = String(b.receipt || "");
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(receipt) || receipt.length > 700000) return bad("Ajoute la capture de ton reçu Wave (image).");
   const clientTotal = Number.isFinite(Number(b.total)) ? Math.round(Number(b.total)) : null;
-  const flags = clientTotal !== null && clientTotal !== total ? `TOTAL DIFFÉRENT : le client a vu ${clientTotal} FCFA, le site calcule ${total} FCFA` : "";
+  const flags = clientTotal !== null && clientTotal !== toPay ? `TOTAL DIFFÉRENT : le client a vu ${clientTotal} FCFA, le site calcule ${toPay} FCFA` : "";
   const id = /^AFW-[A-Z0-9]{5,12}$/.test(String(b.id)) ? String(b.id) : "AFW-" + crypto.randomUUID().replace(/-/g, "").slice(0, 7).toUpperCase();
   const now = new Date().toISOString();
 
   const st = [
-    env.DB.prepare(`INSERT INTO orders (id, created_at, updated_at, status, customer_name, phone, email, mode, city, address, note, payer, method, subtotal, shipping, total, client_total, flags)
-      VALUES (?1, ?2, ?2, 'À vérifier', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'Wave', ?11, ?12, ?13, ?14, ?15)`)
-      .bind(id, now, name, phone, email, mode, city, address, note, payer, subtotal, shipping, total, clientTotal, flags)
+    env.DB.prepare(`INSERT INTO orders (id, created_at, updated_at, status, customer_name, phone, email, mode, city, address, note, payer, method, subtotal, shipping, total, client_total, flags, fee)
+      VALUES (?1, ?2, ?2, 'À vérifier', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'Wave', ?11, ?12, ?13, ?14, ?15, ?16)`)
+      .bind(id, now, name, phone, email, mode, city, address, note, payer, subtotal, shipping, total, clientTotal, flags, fee),
+    env.DB.prepare("INSERT INTO receipts (order_id, data) VALUES (?1, ?2)").bind(id, receipt)
   ];
   items.forEach((i) => {
     st.push(env.DB.prepare("INSERT INTO order_items (order_id, product_id, name, size, qty, price) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(id, i.product_id, i.name, i.size, i.qty, i.price));
@@ -100,9 +105,9 @@ async function createOrder(request, env, ctx) {
     return json({ ok: false, error: "server" }, 500);
   }
 
-  const order = { id, total, customer_name: name, phone, email, mode, city, address, note, payer, flags };
+  const order = { id, total, fee, toPay, customer_name: name, phone, email, mode, city, address, note, payer, flags };
   ctx.waitUntil(notifyOrder(env, order, items));
-  return json({ ok: true, id, total });
+  return json({ ok: true, id, total: toPay });
 }
 
 /* ---------- Connexion admin ---------- */
@@ -123,6 +128,8 @@ async function login(request, env) {
   await env.DB.prepare("DELETE FROM rate_limit WHERE key = ?1").bind(key).run();
   return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(await makeSession(env, env.ADMIN_USER)) });
 }
+
+const WAVE_FEE_PCT = 1; // % de frais Wave ajoutés au montant à payer
 
 export default {
   async fetch(request, env, ctx) {

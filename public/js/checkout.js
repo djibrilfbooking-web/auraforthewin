@@ -18,6 +18,9 @@
     }).join("");
     $("#sumSub").textContent = fmt(sub);
     $("#sumShip").textContent = CFG.shippingFee ? fmt(CFG.shippingFee) : "Confirmée avec toi";
+    const fee = total - sub - (CFG.shippingFee || 0);
+    $("#sumFeeRow").hidden = !(fee > 0);
+    $("#sumFee").textContent = fmt(fee);
     $("#sumTotal").textContent = fmt(total);
   }
 
@@ -95,6 +98,12 @@
     $("#waveAmount").textContent = fmt(total);
     const link = CFG.waveLink ? CFG.waveLink + (CFG.waveLink.includes("?") ? "&" : "?") + "amount=" + total : "#";
     $("#waveLink").href = link;
+    /* QR code généré pour CE montant : le client n'a rien à saisir */
+    try {
+      const qr = qrcode(0, "M"); qr.addData(link); qr.make();
+      $("#waveQr").src = qr.createDataURL(8, 2);
+    } catch (e) {}
+    resetReceipt();
     go(2);
   });
   $$("input,textarea", form).forEach((el) => el.addEventListener("input", () => { if (el.classList.contains("invalid")) setErr(el, false); }));
@@ -108,15 +117,32 @@
     }
     const b = $("#copyAmt"); b.textContent = "Copié ✓"; toast("Montant copié : " + v); setTimeout(() => (b.textContent = "Copier"), 1800);
   });
-  $("#paidCheck").addEventListener("change", () => ($("#paidErr").hidden = true));
-  $("#payer").addEventListener("input", () => setErr($("#payer"), false));
+  /* reçu : capture compressée (JPEG) ; la confirmation n'est possible qu'avec un reçu */
+  let receiptData = "";
+  function syncConfirm() { $("#confirm").disabled = !(receiptData && $("#payer").value.trim().length >= 2); }
+  function resetReceipt() { receiptData = ""; $("#receipt").value = ""; $("#receiptPrev").hidden = true; syncConfirm(); }
+  $("#receipt").addEventListener("change", (e) => {
+    const f = e.target.files[0]; receiptData = ""; $("#paidErr").hidden = true;
+    if (!f || !/^image\//.test(f.type)) { $("#receiptPrev").hidden = true; syncConfirm(); return; }
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      receiptData = c.toDataURL("image/jpeg", 0.72); URL.revokeObjectURL(url);
+      $("#receiptPrev").src = receiptData; $("#receiptPrev").hidden = false; syncConfirm();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast("Image illisible, essaie une autre capture."); syncConfirm(); };
+    img.src = url;
+  });
+  $("#payer").addEventListener("input", () => { setErr($("#payer"), false); syncConfirm(); });
 
   let busy = false;
   $("#confirm").addEventListener("click", async () => {
     if (busy || placed) return;
     const payer = $("#payer"); let bad = false;
     if (setErr(payer, payer.value.trim().length < 2)) bad = true;
-    if (!$("#paidCheck").checked) { $("#paidErr").hidden = false; bad = true; }
+    if (!receiptData) { $("#paidErr").hidden = false; bad = true; }
     if (bad) return;
     busy = true;
     const btn = $("#confirm"); btn.disabled = true;
@@ -146,10 +172,10 @@
 
   async function placeOrder(payer) {
     const items = Cart.items.map((i) => { const p = byId(i.id); return { id: p.id, name: p.name, size: i.size, qty: i.qty, price: p.price }; });
-    const order = { id: orderRef(), date: new Date().toISOString(), items, subtotal: Cart.subtotal(), shipping: CFG.shippingFee || 0, total: Cart.total(), payer, method: "Wave", customer: data };
+    const order = { id: orderRef(), date: new Date().toISOString(), items, subtotal: Cart.subtotal(), shipping: CFG.shippingFee || 0, fee: Cart.fee(), total: Cart.total(), payer, method: "Wave", customer: data, receipt: receiptData };
 
     try {
-      const all = JSON.parse(localStorage.getItem("afw_orders") || "[]"); all.push(order);
+      const all = JSON.parse(localStorage.getItem("afw_orders") || "[]"); all.push({ ...order, receipt: undefined });
       localStorage.setItem("afw_orders", JSON.stringify(all));
     } catch (e) {}
 

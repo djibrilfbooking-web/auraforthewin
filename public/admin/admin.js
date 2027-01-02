@@ -158,7 +158,8 @@
       <div class="order__body" ${open ? "" : "hidden"}>
         <div>${o.flags ? `<p class="flag">⚠ ${esc(o.flags)}</p>` : ""}
           <table>${o.items.map((i) => `<tr><td>${esc(i.name)}<br><small class="mono" style="color:var(--mute)">Taille ${esc(i.size)} × ${i.qty}</small></td><td>${money(i.price * i.qty)}</td></tr>`).join("")}
-            ${o.shipping ? `<tr><td>Livraison</td><td>${money(o.shipping)}</td></tr>` : ""}<tr><td><b>Total</b></td><td><b>${money(o.total)}</b></td></tr></table>
+            ${o.shipping ? `<tr><td>Livraison</td><td>${money(o.shipping)}</td></tr>` : ""}<tr><td><b>Total commande</b></td><td><b>${money(o.total)}</b></td></tr>
+            ${o.fee ? `<tr><td>Frais Wave (payés par le client)</td><td>${money(o.fee)}</td></tr><tr><td><b>Reçu sur Wave</b></td><td><b>${money(o.total + o.fee)}</b></td></tr>` : ""}</table>
           <div class="actions">
             ${next ? `<button class="btn btn--ok" data-set="${next[0]}">${next[1]}</button>` : ""}
             ${o.status === "Annulée" ? `<button class="btn" data-set="À vérifier">Réactiver</button>` : `<button class="btn btn--bad" data-set="Annulée" data-confirm="Annuler la commande ${esc(o.id)} ? Le stock sera remis.">Annuler</button>`}
@@ -166,7 +167,7 @@
           </div></div>
         <div class="kv"><div><b>Client</b>${esc(o.customer_name)}</div><div><b>Téléphone</b>${esc(o.phone)}</div>${o.email ? `<div><b>Email</b>${esc(o.email)}</div>` : ""}
           <div><b>Réception</b>${o.mode === "retrait" ? "Retrait" : esc(o.address + ", " + o.city)}</div>
-          <div><b>Wave (nom)</b>${esc(o.payer)}</div>${o.note ? `<div><b>Note client</b>${esc(o.note)}</div>` : ""}
+          <div><b>Wave (nom)</b>${esc(o.payer)}</div>${o.has_receipt ? `<div><b>Reçu Wave</b><a href="/api/admin/orders/${encodeURIComponent(o.id)}/receipt" target="_blank" rel="noopener"><img src="/api/admin/orders/${encodeURIComponent(o.id)}/receipt" alt="Reçu Wave" loading="lazy" style="max-width:220px;border:1px solid var(--line,#333);border-radius:6px;margin-top:4px"></a></div>` : ""}${o.note ? `<div><b>Note client</b>${esc(o.note)}</div>` : ""}
           <div><b>Note interne</b></div><textarea data-note placeholder="Visible seulement par toi">${esc(o.admin_note || "")}</textarea>
           <button class="btn btn--line btn--sm" data-savenote style="margin-top:6px">Enregistrer la note</button></div></div></article>`;
   }

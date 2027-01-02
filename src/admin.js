@@ -65,7 +65,17 @@ async function listOrders(env, url) {
   ]);
   const by = {};
   items.results.forEach((i) => (by[i.order_id] = by[i.order_id] || []).push(i));
-  return json({ ok: true, orders: orders.results.map((o) => ({ ...o, items: by[o.id] || [] })) });
+  const rcp = await env.DB.prepare(`SELECT order_id FROM receipts WHERE order_id IN (SELECT id FROM orders ${f.sql} ORDER BY created_at DESC LIMIT ${limit})`).bind(...f.binds).all();
+  const has = new Set(rcp.results.map((r) => r.order_id));
+  return json({ ok: true, orders: orders.results.map((o) => ({ ...o, has_receipt: has.has(o.id), items: by[o.id] || [] })) });
+}
+
+async function getReceipt(env, id) {
+  const r = await env.DB.prepare("SELECT data FROM receipts WHERE order_id = ?1").bind(id).first();
+  const mm = r && /^data:(image\/[a-z]+);base64,(.+)$/.exec(r.data);
+  if (!mm) return new Response("Aucun reçu", { status: 404 });
+  const bin = Uint8Array.from(atob(mm[2]), (c) => c.charCodeAt(0));
+  return new Response(bin, { headers: { "Content-Type": mm[1], "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
 async function setStatus(env, id, to, session) {
@@ -166,6 +176,8 @@ async function exportCsv(env, url) {
 export async function handleAdmin(request, env, url, session) {
   const path = url.pathname.replace("/api/admin", "");
   const m = request.method;
+  const rc = path.match(/^\/orders\/(AFW-[A-Z0-9]+)\/receipt$/);
+  if (rc && m === "GET") return getReceipt(env, rc[1]);
   let body = {};
   if (m === "POST") { try { body = await request.json(); } catch (e) {} }
 
